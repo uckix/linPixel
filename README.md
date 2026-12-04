@@ -43,30 +43,44 @@ Native Qt 6 / QML, made for Plasma 6 on Wayland. No Electron, no polling, about 
 
 ## Install
 
-You need Plasma 6 on Wayland and these development packages: Qt 6 (base, declarative, svg,
-multimedia), layer-shell-qt, Kirigami, KF6 GlobalAccel, WindowSystem, GuiAddons, PulseAudioQt and
-libdbus.
+linPixel needs **KDE Plasma 6 on Wayland**. It works on any distro that has it.
 
-**Arch / CachyOS**
+**One command, any distro.** It installs the ready-made package where there is one, and
+builds from source everywhere else (Fedora, openSUSE…):
 
 ```bash
-sudo pacman -S --needed base-devel qt6-base qt6-declarative qt6-svg qt6-multimedia \
-  layer-shell-qt kirigami kglobalaccel kwindowsystem kguiaddons pulseaudio-qt
+curl -fsSL https://raw.githubusercontent.com/uckix/linPixel/main/install.sh | bash
 ```
 
-**Build and install** (no root needed: everything goes into `~/.local`)
+Or install a package from the [latest release](https://github.com/uckix/linPixel/releases/latest)
+yourself:
+
+| Distro | Command |
+| --- | --- |
+| Arch, CachyOS, EndeavourOS, Manjaro | `sudo pacman -U https://github.com/uckix/linPixel/releases/latest/download/linpixel-x86_64.pkg.tar.zst` |
+| Debian 13 | download `linpixel_amd64_debian13.deb`, then `sudo apt install ./linpixel_amd64_debian13.deb` |
+| Ubuntu / Kubuntu 26.04 | download `linpixel_amd64_ubuntu26.04.deb`, then `sudo apt install ./linpixel_amd64_ubuntu26.04.deb` |
+
+Then open **linPixel** from the app launcher. To start it when you log in, turn on Settings →
+General → "Start linPixel when I log in".
+
+<details>
+<summary>Build from source by hand</summary>
+
+You need Qt 6 (base, declarative, svg, multimedia, wayland), layer-shell-qt, Kirigami, KF6
+GlobalAccel, WindowSystem, GuiAddons, Config, PulseAudioQt and libdbus.
+`./install.sh --deps-only` installs them for you.
 
 ```bash
 git clone https://github.com/uckix/linPixel.git
 cd linPixel
-mkdir -p build && cd build
-qmake6 ../linpixel.pro
+qmake6 linpixel.pro          # add PREFIX=/usr for a system-wide install
 make -j"$(nproc)"
-make install
-linpixel
+make install                 # ~/.local by default, no root needed
 ```
 
-To start it when you log in, turn on Settings → General → "Start linPixel when I log in".
+`./install.sh --uninstall` removes a from-source install.
+</details>
 
 > **Glass themes:** these use KWin's blur effect, so they look frosted on a stock Plasma install.
 > For real refraction at the edges, install a glass effect for KWin such as

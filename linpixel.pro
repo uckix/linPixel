@@ -27,16 +27,24 @@ HEADERS += $$files(src/*.h)
 SOURCES += $$files(src/*.cpp)
 RESOURCES += linpixel.qrc
 
-target.path = $$(HOME)/.local/bin
+# Install prefix: ~/.local by default (no root needed). Packages build with
+#   qmake6 PREFIX=/usr && make && make install INSTALL_ROOT="$pkgdir"
+isEmpty(PREFIX): PREFIX = $$(HOME)/.local
+
+target.path = $$PREFIX/bin
 INSTALLS += target
 
 desktop.files = linpixel.desktop
-desktop.path = $$(HOME)/.local/share/applications
+desktop.path = $$PREFIX/share/applications
 icon.files = assets/linpixel.svg
-icon.path = $$(HOME)/.local/share/icons/hicolor/scalable/apps
+icon.path = $$PREFIX/share/icons/hicolor/scalable/apps
 INSTALLS += desktop icon
 
 # Invisible panel widget that keeps KDE's clipboard (Klipper, Super+V) running without the tray icon.
 plasmoid.files = plasma/io.linpixel.clipboardhost
-plasmoid.path = $$(HOME)/.local/share/plasma/plasmoids
+plasmoid.path = $$PREFIX/share/plasma/plasmoids
 INSTALLS += plasmoid
+
+license.files = LICENSE
+license.path = $$PREFIX/share/licenses/linpixel
+INSTALLS += license
