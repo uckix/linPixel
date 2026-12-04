@@ -97,6 +97,10 @@ if [ "$FROM_SOURCE" = 0 ]; then
 fi
 
 # ---------------------------------------------------------------- build dependencies
+CAPS=("cmake(Qt6Quick)" "cmake(Qt6QuickControls2)" "cmake(Qt6Svg)" "cmake(Qt6Multimedia)" "cmake(Qt6DBus)"
+      "cmake(Qt6WaylandClient)" "cmake(LayerShellQt)" "cmake(KF6Kirigami)" "cmake(KF6GlobalAccel)"
+      "cmake(KF6WindowSystem)" "cmake(KF6GuiAddons)" "cmake(KF6PulseAudioQt)" "pkgconfig(dbus-1)"
+      /usr/bin/kreadconfig6 /usr/bin/pactl)
 if command -v pacman >/dev/null; then
   PM=(pacman -S --needed --noconfirm)
   PKGS=(base-devel git qt6-base qt6-declarative qt6-svg qt6-multimedia qt6-wayland layer-shell-qt
@@ -112,16 +116,12 @@ elif command -v apt-get >/dev/null; then
         qml6-module-org-kde-kirigami qt6-wayland qt6-svg-plugins layer-shell-qt breeze-icon-theme
         pulseaudio-utils libkf6config-bin)
 elif command -v dnf >/dev/null; then
+  # Library names differ between distros; the cmake()/pkgconfig()/file capabilities don't.
   PM=(dnf install -y)
-  PKGS=(git gcc-c++ make pkgconf-pkg-config qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtsvg-devel
-        qt6-qtmultimedia-devel qt6-qtwayland layer-shell-qt-devel kf6-kirigami kf6-kglobalaccel-devel
-        kf6-kwindowsystem-devel kf6-kguiaddons-devel pulseaudio-qt-devel dbus-devel kf6-kconfig
-        pulseaudio-utils breeze-icon-theme)
+  PKGS=(git gcc-c++ make qt6-qtbase-devel "${CAPS[@]}")
 elif command -v zypper >/dev/null; then
   PM=(zypper --non-interactive install --no-recommends)
-  PKGS=(git gcc-c++ make pkgconf qt6-base-devel qt6-declarative-devel qt6-svg-devel qt6-multimedia-devel
-        qt6-wayland layer-shell-qt6-devel kf6-kirigami-devel kf6-kglobalaccel-devel kf6-kwindowsystem-devel
-        kf6-kguiaddons-devel kf6-pulseaudio-qt-devel dbus-1-devel kf6-kconfig pulseaudio-utils breeze6-icons)
+  PKGS=(git gcc-c++ make qt6-base-devel "${CAPS[@]}")
 else
   die "unknown package manager. Install Qt 6, layer-shell-qt, Kirigami, KF6 GlobalAccel, WindowSystem,
 GuiAddons, PulseAudioQt and libdbus development packages, then run this again with --source."

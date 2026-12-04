@@ -33,6 +33,33 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 
+namespace {
+// layer-shell-qt before 6.5 (Debian 13 ships 6.3) has no setScreen/screen/setActivateOnShow.
+// There the surface goes on QWindow::screen(), so set that instead.
+template<typename W>
+void lsSetScreen(W *ls, QWindow *w, QScreen *s)
+{
+    if constexpr (requires { ls->setScreen(s); })
+        ls->setScreen(s);
+    else
+        w->setScreen(s);
+}
+template<typename W>
+QScreen *lsScreen(W *ls, QWindow *w)
+{
+    if constexpr (requires { ls->screen(); })
+        return ls->screen();
+    else
+        return w->screen();
+}
+template<typename W>
+void lsNoActivateOnShow(W *ls)
+{
+    if constexpr (requires { ls->setActivateOnShow(false); })
+        ls->setActivateOnShow(false);
+}
+} // namespace
+
 static const char *kScriptName = "linpixel-watch";
 
 Shell::Shell(QObject *parent)
@@ -104,8 +131,8 @@ void Shell::attach(QQuickWindow *window)
         // No keyboard focus while collapsed: otherwise KWin keeps the notch in its focus chain and
         // hands it the focus when a window is closed or minimized, instead of the window behind.
         ls->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityNone);
-        ls->setActivateOnShow(false);
-        ls->setScreen(chosenScreen());
+        lsNoActivateOnShow(ls);
+        lsSetScreen(ls, m_window, chosenScreen());
     }
     window->setMask(QRegion(0, 0, 1, 1));
     window->show();
@@ -117,7 +144,7 @@ void Shell::applyScreen()
         return;
     if (auto *ls = LayerShellQt::Window::get(m_window)) {
         QScreen *s = chosenScreen();
-        if (ls->screen() == s && m_window->isVisible())
+        if (lsScreen(ls, m_window) == s && m_window->isVisible())
             return;
         m_window->hide();
         // Layers first, so they stack under the notch window again.
@@ -126,13 +153,13 @@ void Shell::applyScreen()
                 continue;
             w->hide();
             if (auto *lls = LayerShellQt::Window::get(w))
-                lls->setScreen(s);
+                lsSetScreen(lls, w.data(), s);
             w->show();
             const QRegion r = m_layerBlur.value(w);
             if (!r.isEmpty())
                 KWindowEffects::enableBlurBehind(w, true, r);
         }
-        ls->setScreen(s);
+        lsSetScreen(ls, m_window, s);
         m_window->show();
         if (m_lastBlur)
             KWindowEffects::enableBlurBehind(m_window, true, m_window->mask());
@@ -182,8 +209,8 @@ void Shell::attachLayer(QQuickWindow *window, const QString &scope)
         ls->setAnchors(LayerShellQt::Window::AnchorTop);
         ls->setExclusiveZone(-1);
         ls->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityNone);
-        ls->setActivateOnShow(false);
-        ls->setScreen(chosenScreen());
+        lsNoActivateOnShow(ls);
+        lsSetScreen(ls, window, chosenScreen());
     }
     window->show();
     m_layers << window;

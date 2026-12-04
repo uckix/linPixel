@@ -17,12 +17,12 @@ jobs:
     runs-on: ubuntu-latest
     container: archlinux:latest
     steps:
-      - uses: actions/checkout@v4
       - name: Install build dependencies
         run: |
           pacman -Syu --noconfirm --needed base-devel git qt6-base qt6-declarative qt6-svg qt6-multimedia \
             qt6-wayland layer-shell-qt kirigami kglobalaccel kwindowsystem kguiaddons pulseaudio-qt kconfig \
             libpulse dbus breeze-icons
+      - uses: actions/checkout@v4
       - name: Build with makepkg
         run: |
           ver=$(grep -oP 'kVersion = "\K[^"]+' src/main.cpp)
