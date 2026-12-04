@@ -32,7 +32,7 @@ REQUIRED=(
   qml6-module-qtquick-window qml6-module-qtqml-workerscript qml6-module-org-kde-kirigami
   qt6-wayland qt6-svg-plugins layer-shell-qt breeze-icon-theme pulseaudio-utils libkf6config-bin
 )
-RECOMMENDED=(network-manager bluez power-profiles-daemon kdeconnect qt6-ffmpeg-multimedia-plugins)
+RECOMMENDED=(network-manager bluez power-profiles-daemon kdeconnect)
 
 DEPENDS="$SHLIBS"
 missing=()
