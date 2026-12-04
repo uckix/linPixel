@@ -15,7 +15,7 @@ optdepends=('networkmanager: Wi-Fi controls'
             'power-profiles-daemon: power mode switching'
             'kdeconnect: send shelf files to your phone')
 source=("linPixel-$pkgver.tar.gz::https://github.com/uckix/linPixel/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('84e01e92d5fda8f257cb1f4bc14d0c4306ee7050ce8923918f211f9a6845364b')
 
 build() {
   cd "linPixel-$pkgver"

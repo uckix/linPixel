@@ -23,7 +23,19 @@ for a in "$@"; do
     --deps-only) DEPS_ONLY=1; FROM_SOURCE=1 ;;
     --yes|-y) YES=1 ;;
     --uninstall) UNINSTALL=1 ;;
-    -h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help)
+      cat <<'HELP'
+linPixel installer for any Linux running KDE Plasma 6 on Wayland.
+
+  curl -fsSL https://raw.githubusercontent.com/uckix/linPixel/main/install.sh | bash
+  curl -fsSL https://raw.githubusercontent.com/uckix/linPixel/main/install.sh | bash -s -- --source
+
+  --source      build from source even where a package exists
+  --deps-only   install the build dependencies and stop
+  --yes         don't ask before installing packages
+  --uninstall   remove a from-source install (packages: use your package manager)
+HELP
+      exit 0 ;;
     *) echo "unknown option: $a" >&2; exit 2 ;;
   esac
 done
