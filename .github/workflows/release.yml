@@ -99,7 +99,7 @@ jobs:
       matrix:
         include:
           - { image: 'fedora:latest', label: Fedora, setup: 'dnf install -y git sudo' }
-          - { image: 'opensuse/tumbleweed', label: openSUSE Tumbleweed, setup: 'zypper --non-interactive install git sudo' }
+          - { image: 'opensuse/tumbleweed', label: openSUSE Tumbleweed, setup: 'zypper --non-interactive install --force-resolution git sudo gawk' }
     steps:
       - run: ${{ matrix.setup }}
       - uses: actions/checkout@v4
